@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>وبلاگ من — واکنش‌گرا</title>
+  <style>
+    :root{
+      --bg:#f6f7f9;
+      --card:#fff;
+      --accent:#28a745;
+      --muted:#666;
+      --danger:#e74c3c;
+      --radius:12px;
+      font-family: "Tahoma", "Vazir", sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:#111;
+      line-height:1.5;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header{
+      background:linear-gradient(90deg,var(--accent),#2fa05a);
+      color:white;
+      padding:14px 16px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow:0 2px 6px rgba(0,0,0,0.08);
+      position:sticky;
+      top:0;
+      z-index:40;
+    }
+    header .brand{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-weight:700;
+      font-size:18px;
+    }
+    header .brand .dot{
+      width:36px;height:36px;border-radius:10px;
+      background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;
+      font-weight:700;
+    }
+
+    /* small toolbar */
+    .tools{display:flex;gap:8px;align-items:center}
+    .icon-btn{
+      background:transparent;border:0;color:white;font-size:18px;padding:6px;border-radius:8px;
+    }
+
+    main{padding:14px;}
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:12px;
+      margin-bottom:12px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    /* register / article form layout responsive */
+    .row{display:grid;gap:10px}
+    @media(min-width:720px){
+      .two-col{grid-template-columns:1fr 320px}
+      .row.inline{display:flex;gap:12px}
+    }
+
+    input[type="text"], input[type="password"], textarea, select {
+      width:100%; padding:10px; border-radius:8px; border:1px solid #e0e0e0;
+      font-size:15px; background: #fff;
+    }
+    textarea{resize:vertical;min-height:90px}
+
+    .btn{
+      display:inline-block;padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;
+      font-weight:600;cursor:pointer;
+    }
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(0,0,0,0.06)}
+    .btn.danger{background:var(--danger)}
+
+    /* search & filter */
+    .row.controls{display:flex;gap:8px;align-items:center}
+    .controls select, .controls input{flex:1}
+
+    /* articles list */
+    .article{
+      padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfbfb);
+      display:block;
+    }
+    .article h3{margin:0 0 6px 0;font-size:17px}
+    .meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .stat{display:inline-flex;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;background:#f2f4f7;font-size:14px}
+
+    /* empty */
+    .empty{padding:20px;text-align:center;color:var(--muted)}
+
+    /* floating add button on mobile */
+    .fab{
+      position:fixed;right:16px;bottom:16px;background:var(--accent);color:#fff;padding:14px;border-radius:999px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.18);font-weight:700;border:0;z-index:60;
+    }
+
+    footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="dot">وب</div>
+    <div>
+      <div>وبلاگ من</div>
+      <div style="font-size:12px;opacity:0.9">آموزش • تجربه • درآمد</div>
+    </div>
+  </div>
+
+  <div class="tools" aria-hidden="true">
+    <button title="رفرش" class="icon-btn" onclick="location.reload()">⟲</button>
+  </div>
+</header>
+
+<main>
+  <div class="row two-col">
+    <!-- left: articles -->
+    <section style="min-width:0">
+      <div class="card" style="margin-bottom:10px;">
+        <div class="row controls">
+          <input id="searchInput" type="text" placeholder="جستجو در مقالات..." oninput="searchArticles()" />
+          <select id="categoryFilter" onchange="filterArticles()">
+            <option value="همه">همه</option>
+            <option value="طبیعت">طبیعت</option>
+            <option value="تکنولوژی">تکنولوژی</option>
+            <option value="ورزش">ورزش</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="articlesList" aria-live="polite"></div>
+      <div id="empty" class="empty" style="display:none">هنوز مقاله‌ای اضافه نشده — روی دکمهٔ سبز (+) بزن و اولین مقاله را اضافه کن!</div>
+    </section>
+
+    <!-- right: forms (register + add article) -->
+    <aside>
+      <div class="card" id="registerCard">
+        <h4 style="margin:0 0 8px 0">ثبت‌نام</h4>
+        <input id="username" type="text" placeholder="نام کاربری" />
+        <input id="password" type="password" placeholder="رمز عبور" />
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" onclick="register()">ثبت‌نام</button>
+          <button class="btn ghost" onclick="logout()">خروج</button>
+        </div>
+        <div id="welcome" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>
+      </div>
+
+      <div class="card" id="articleCard" style="margin-top:12px;">
+        <h4 style="margin:0 0 8px 0">افزودن / ویرایش مقاله</h4>
+        <input id="title" type="text" placeholder="عنوان مقاله" />
+        <textarea id="content" placeholder="متن مقاله..."></textarea>
+        <select id="category">
+          <option value="طبیعت">طبیعت</option>
+          <option value="تکنولوژی">تکنولوژی</option>
+          <option value="ورزش">ورزش</option>
+        </select>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" onclick="addOrUpdate()">افزودن</button>
+          <button class="btn ghost" onclick="clearForm()">پاک کن</button>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--muted)">مقالات در حافظهٔ مرورگر ذخیره می‌شوند. برای دسترسی آنلاین باید فایل را در هاست قرار دهی.</div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<button class="fab" title="افزودن مقاله" onclick="scrollToForm()">+</button>
+
+<footer>© تمامی حقوق برای وبلاگ من محفوظ است.</footer>
+
+<script>
+  // داده‌ها از localStorage
+  let articles = JSON.parse(localStorage.getItem('articles_v2')) || [];
+  let currentEdit = null;
+
+  // نمایش وضعیت کاربر (local)
+  const welcome = document.getElementById('welcome');
+  function refreshUserUI(){
+    const user = localStorage.getItem('simple_user');
+    if(user){ welcome.textContent = `وارد شده: ${user}`; }
+    else { welcome.textContent = 'شما وارد نشده‌اید.'; }
+  }
+  refreshUserUI();
+
+  // render
+  function renderArticles(list = articles){
+    const container = document.getElementById('articlesList');
+    container.innerHTML = '';
+    if(!list.length){
+      document.getElementById('empty').style.display = 'block';
+      return;
+    } else document.getElementById('empty').style.display = 'none';
+
+    list.slice().reverse().forEach((a, idx)=>{
+      // idx is reversed index; compute original index
+      const originalIndex = articles.length - 1 - idx;
+      const el = document.createElement('article');
+      el.className = 'card article';
+      el.innerHTML = `
+        <h3>${escapeHtml(a.title)}</h3>
+        <div class="meta">دسته: ${escapeHtml(a.category)} • ${new Date(a.created||a.time).toLocaleString('fa-IR')}</div>
+        <p style="margin:8px 0 10px 0">${escapeHtml(a.content)}</p>
+        <div class="actions">
+          <div class="stat">👍 <span id="like-${originalIndex}">${a.likes||0}</span></div>
+          <div class="stat">👎 <span id="dislike-${originalIndex}">${a.dislikes||0}</span></div>
+          <button class="btn ghost" onclick="editArticle(${originalIndex})">ویرایش</button>
+          <button class="btn" style="background:#ffc107;color:#111;" onclick="duplicateArticle(${originalIndex})">کپی</button>
+          <button class="btn danger" onclick="deleteArticle(${originalIndex})">حذف</button>
+        </div>
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  function saveAll(){
+    localStorage.setItem('articles_v2', JSON.stringify(articles));
+  }
+
+  function addOrUpdate(){
+    const title = document.getElementById('title').value.trim();
+    const content = document.getElementById('content').value.trim();
+    const category = document.getElementById('category').value;
+    if(!title || !content){ alert('عنوان و متن را وارد کن'); return; }
+
+    if(currentEdit !== null){
+      articles[currentEdit].title = title;
+      articles[currentEdit].content = content;
+      articles[currentEdit].category = category;
+      articles[currentEdit].updated = Date.now();
+      currentEdit = null;
+      document.querySelector('.btn').textContent = 'افزودن';
+    } else {
+      articles.push({
+        title, content, category,
+        likes:0, dislikes:0,
+        time: Date.now(),
+        created: Date.now()
+      });
+    }
+    saveAll();
+    clearForm();
+    renderArticles();
+  }
+
+  function clearForm(){
+    document.getElementById('title').value = '';
+    document.getElementById('content').value = '';
+    document.getElementById('category').value = 'طبیعت';
+    currentEdit = null;
+    document.querySelector('.btn').textContent = 'افزودن';
+  }
+
+  function deleteArticle(i){
+    if(!confirm('مطمئنی حذفش کنم؟')) return;
+    articles.splice(i,1);
+    saveAll();
+    renderArticles();
+  }
+
+  function editArticle(i){
+    const a = articles[i];
+    document.getElementById('title').value = a.title;
+    document.getElementById('content').value = a.content;
+    document.getElementById('category').value = a.category;
+    currentEdit = i;
+    scrollToForm();
+    document.querySelector('.btn').textContent = 'ذخیره';
+  }
+
+  function duplicateArticle(i){
+    const a = JSON.parse(JSON.stringify(articles[i]));
+    a.title = a.title + ' (کپی)';
+    a.time = Date.now();
+    articles.push(a);
+    saveAll();
+    renderArticles();
+  }
+
+  // like/dislike quick handlers (increment by tapping stats)
+  document.addEventListener('click',(e)=>{
+    const id = e.target.id;
+    if(!id) return;
+    if(id.startsWith('like-')){
+      const idx = parseInt(id.split('-')[1]);
+      articles[idx].likes = (articles[idx].likes||0) + 1;
+      saveAll(); renderArticles();
+    }
+    if(id.startsWith('dislike-')){
+      const idx = parseInt(id.split('-')[1]);
+      articles[idx].dislikes = (articles[idx].dislikes||0) + 1;
+      saveAll(); renderArticles();
+    }
+  });
+
+  function searchArticles(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    if(!q){ renderArticles(); return; }
+    const res = articles.filter(a =>
+      a.title.toLowerCase().includes(q) || a.content.toLowerCase().includes(q)
+    );
+    renderArticles(res);
+  }
+
+  function filterArticles(){
+    const cat = document.getElementById('categoryFilter').value;
+    if(cat === 'همه') renderArticles();
+    else renderArticles(articles.filter(a => a.category === cat));
+  }
+
+  // simple register (local only)
+  function register(){
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    if(!u || !p){ alert('نام کاربری و رمز را وارد کن'); return; }
+    // we DON'T store password for safety; only store username locally
+    localStorage.setItem('simple_user', u);
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    refreshUserUI();
+    alert(u + '، ثبت‌نام شد (ذخیره فقط محلی است).');
+  }
+  function logout(){
+    localStorage.removeItem('simple_user');
+    refreshUserUI();
+    alert('خروج انجام شد');
+  }
+
+  function scrollToForm(){ window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'}); }
+
+  // tiny helper to prevent XSS when rendering user input
+  function escapeHtml(text){
+    if(!text && text !== 0) return '';
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // initial render
+  renderArticles();
+
+  // convenience: allow tapping stat boxes to increment
+  // (also attach onclick handlers on created stat spans)
+  // handled via event delegation above
+
+  // small UX: tap article to open edit (optional)
+  // (not added to avoid accidental edits on mobile)
+
+  // END
+</script>
+
+</body>
+</html>
